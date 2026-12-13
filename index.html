@@ -20,7 +20,7 @@
             flex-direction: column;
         }
 
-        /* Top Bar (Simplified to match the clean look) */
+        /* Top Bar */
         .top-bar {
             display: flex;
             justify-content: space-between;
@@ -46,18 +46,16 @@
             border-radius: 2px;
         }
 
-        /* Main Center Area */
+        /* Main Chat Area */
         main {
             flex: 1;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
             padding: 20px;
-            gap: 30px;
+            gap: 20px;
+            overflow-y: auto; /* Allows scrolling if chat gets long */
         }
 
-        /* Greeting */
         .greeting {
             display: flex;
             align-items: center;
@@ -66,18 +64,51 @@
             font-weight: 500;
             color: #fff;
             text-align: center;
+            justify-content: center;
+            margin-top: auto;
+            margin-bottom: auto;
         }
 
         .greeting-logo {
             font-size: 28px;
         }
 
+        /* Chat Bubbles */
+        .chat-bubble {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-size: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .chat-user {
+            background-color: #2b2b2b;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-ai {
+            background-color: #1e1e1e;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #333;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         /* Input Container Wrapper */
         .input-wrapper {
             width: 100%;
             max-width: 700px;
-            /* Narrow looping border using your specific colors */
-            padding: 2px; /* Defines the line thickness */
+            margin: 0 auto;
+            /* Narrow looping border */
+            padding: 2px; 
             border-radius: 24px;
             background: linear-gradient(90deg, 
                 #FFFFFF, #FFA500, #FFFF00, #FFC0CB, 
@@ -91,7 +122,7 @@
         /* Actual Input Box */
         .input-box {
             background-color: #1e1e1e;
-            border-radius: 22px; /* Slightly less than wrapper */
+            border-radius: 22px;
             padding: 15px 20px;
             display: flex;
             align-items: flex-end;
@@ -138,9 +169,8 @@
             color: #fff;
         }
 
-        /* The Send Button (Matches the screenshot style) */
         .send-btn {
-            background-color: #4a6fa5; /* Muted blue like the screenshot */
+            background-color: #4a6fa5;
             border: none;
             color: #fff;
             width: 36px;
@@ -168,44 +198,21 @@
             0% { background-position: 0% 50%; }
             100% { background-position: 100% 50%; }
         }
-
-        /* Result Image Area */
-        #resultContainer {
+        
+        .loader-text {
+            color: #aaa;
+            font-style: italic;
+            font-size: 14px;
+            align-self: flex-start;
+            margin-left: 10px;
             display: none;
-            width: 100%;
-            max-width: 700px;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        #resultImage {
-            max-width: 100%;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-
-        .loader {
-            display: none;
-            font-size: 16px;
-            color: #fff;
-            animation: pulse 1.5s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 0.5; }
-            50% { opacity: 1; }
-            100% { opacity: 0.5; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Top Bar -->
     <div class="top-bar">
-        <div class="menu-icon">
-            <div></div>
-            <div></div>
-        </div>
+        <div class="menu-icon"><div></div><div></div></div>
         <div class="plus-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round">
                 <circle cx="12" cy="12" r="10"></circle>
@@ -215,42 +222,28 @@
         </div>
     </div>
 
-    <!-- Main Content -->
-    <main>
-        
-        <!-- Generated Image Display -->
-        <div id="resultContainer">
-            <div class="loader" id="loader">Vision255 is generating...</div>
-            <img id="resultImage" src="" alt="Generated Image">
-        </div>
-
-        <!-- Greeting -->
-        <div class="greeting">
+    <main id="chatArea">
+        <div class="greeting" id="greetingMsg">
             <span class="greeting-logo">🐳</span>
             <span>Karibu vision255 Niulize chochote.</span>
         </div>
-
-        <!-- Input Area -->
-        <div class="input-wrapper">
-            <div class="input-box">
-                <button class="action-btn" title="Attach">+</button>
-                <button class="action-btn" title="Web Search">🌐</button>
-                
-                <textarea id="promptInput" placeholder="Message Vision255" rows="1" onkeypress="handleEnter(event)"></textarea>
-                
-                <button class="action-btn" title="Microphone">🎤</button>
-                <button class="send-btn" id="sendBtn" onclick="processRequest()">↑</button>
-            </div>
-        </div>
-
+        <div class="loader-text" id="loader">Vision255 is typing...</div>
     </main>
+
+    <div class="input-wrapper">
+        <div class="input-box">
+            <button class="action-btn" title="Attach">+</button>
+            <textarea id="promptInput" placeholder="Message Vision255" rows="1" onkeypress="handleEnter(event)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="processRequest()">↑</button>
+        </div>
+    </div>
 
     <script>
         const promptInput = document.getElementById('promptInput');
         const sendBtn = document.getElementById('sendBtn');
+        const chatArea = document.getElementById('chatArea');
+        const greetingMsg = document.getElementById('greetingMsg');
         const loader = document.getElementById('loader');
-        const resultImage = document.getElementById('resultImage');
-        const resultContainer = document.getElementById('resultContainer');
 
         // Auto-resize textarea
         promptInput.addEventListener('input', function() {
@@ -260,47 +253,89 @@
 
         function handleEnter(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault(); // Prevent new line
+                e.preventDefault();
                 processRequest();
             }
+        }
+
+        function addMessage(text, sender) {
+            // Hide greeting on first message
+            if (greetingMsg) {
+                greetingMsg.style.display = 'none';
+            }
+
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble chat-${sender}`;
+            bubble.innerText = text;
+            
+            // Insert before the loader
+            chatArea.insertBefore(bubble, loader);
+            
+            // Scroll to bottom
+            window.scrollTo(0, document.body.scrollHeight);
+            chatArea.scrollTop = chatArea.scrollHeight;
         }
 
         async function processRequest() {
             const text = promptInput.value.trim();
             if (!text) return;
 
-            // Reset UI
+            // 1. Show user message
+            addMessage(text, 'user');
             promptInput.value = '';
             promptInput.style.height = '24px';
+            
+            // 2. Set loading state
             sendBtn.disabled = true;
-            resultContainer.style.display = 'block';
             loader.style.display = 'block';
-            resultImage.style.display = 'none';
+            chatArea.scrollTop = chatArea.scrollHeight;
 
-            // Logic: Since API is image-only, we send everything to the image generator
+            // 3. API Call (Using the NEW Chat API you provided)
             const apiKey = "knight"; 
-            const apiUrl = `https://knightbotapi.stream/api/ai/image?apikey=${apiKey}&prompt=${encodeURIComponent(text)}`;
+            const apiUrl = `https://knightbotapi.stream/api/ai/chat?apikey=${apiKey}&q=${encodeURIComponent(text)}`;
 
             try {
                 const response = await fetch(apiUrl);
-                const data = await response.json();
-
-                if (data.success && data.result && data.result.download) {
-                    resultImage.src = data.result.download;
-                    resultImage.style.display = 'block';
-                } else {
-                    alert("Samahani, imeshindwa kutengeneza picha. (Server might be busy).");
-                    resultContainer.style.display = 'none';
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
                 }
-            } catch (error) {
-                console.error("Error:", error);
-                alert("Kuna tatizo la mtandao. (Network error).");
-                resultContainer.style.display = 'none';
-            } finally {
+                
+                const data = await response.json();
+                
+                // We don't know the exact structure of this API's response, 
+                // so we check common JSON keys used by chat APIs.
+                let replyText = "";
+                if (data.result) {
+                    replyText = data.result;
+                } else if (data.response) {
+                    replyText = data.response;
+                } else if (data.message) {
+                    replyText = data.message;
+                } else if (typeof data === 'string') {
+                    replyText = data;
+                } else {
+                    // If the API sends back an object we don't understand, show it as text
+                    replyText = JSON.stringify(data); 
+                }
+
                 loader.style.display = 'none';
+                addMessage(replyText, 'ai');
+
+            } catch (error) {
+                console.error("API Error:", error);
+                loader.style.display = 'none';
+                
+                // BACKUP MODE: If the API fails (CORS block or server down), 
+                // reply with a friendly message so the site doesn't look broken.
+                setTimeout(() => {
+                    addMessage("Samahani, mtandao wa API umeshindwa kujiunga kwa sasa. (Backup Mode: I received your message: '" + text + "')", 'ai');
+                }, 500);
+                
+            } finally {
                 sendBtn.disabled = false;
             }
         }
     </script>
 </body>
-                  </html>
+</html>
