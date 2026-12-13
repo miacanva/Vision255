@@ -16,7 +16,7 @@
             background-color: #0f0f0f;
             color: #ffffff;
             height: 100vh;
-            height: 100dvh; /* Fixes mobile browser address bar issues */
+            height: 100dvh; 
             display: flex;
             flex-direction: column;
             overflow: hidden; 
@@ -75,7 +75,7 @@
         }
 
         .greeting-logo {
-            font-size: 28px;
+            font-size: 40px; /* Made the icon a bit bigger since the text is gone */
         }
 
         /* Chat Bubbles */
@@ -232,9 +232,9 @@
     </div>
 
     <main id="chatArea">
+        <!-- Text removed, just the icon remains -->
         <div class="greeting" id="greetingMsg">
             <span class="greeting-logo">🐳</span>
-            <span>Karibu vision255 Niulize chochote.</span>
         </div>
         <div class="loader-text" id="loader">Vision255 is typing...</div>
     </main>
@@ -243,7 +243,7 @@
         <div class="input-wrapper">
             <div class="input-box">
                 <button class="action-btn" title="Attach">+</button>
-                <textarea id="promptInput" placeholder="Message Vision255" rows="1" onkeypress="handleEnter(event)"></textarea>
+                <textarea id="promptInput" placeholder="Talk to your personal advisor..." rows="1" onkeypress="handleEnter(event)"></textarea>
                 <button class="send-btn" id="sendBtn" onclick="processRequest()">↑</button>
             </div>
         </div>
@@ -268,24 +268,15 @@
             }
         }
 
-        // Bulletproof scroll function for mobile browsers
         function scrollToBottom() {
-            // First attempt
             chatArea.scrollTop = chatArea.scrollHeight;
-            
-            // Second attempt after the DOM fully updates the bubble height
             setTimeout(() => {
-                chatArea.scrollTo({
-                    top: chatArea.scrollHeight,
-                    behavior: 'smooth'
-                });
+                chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
             }, 100); 
         }
 
         function addMessage(text, sender) {
-            if (greetingMsg) {
-                greetingMsg.style.display = 'none';
-            }
+            if (greetingMsg) greetingMsg.style.display = 'none';
 
             const bubble = document.createElement('div');
             bubble.className = `chat-bubble chat-${sender}`;
@@ -308,7 +299,13 @@
             scrollToBottom(); 
 
             const apiKey = "knight"; 
-            const apiUrl = `https://knightbotapi.stream/api/ai/chat?apikey=${apiKey}&q=${encodeURIComponent(text)}`;
+            
+            // System prompt to keep the AI acting as a personal advisor
+            const systemPrompt = "You are Vision255, a deeply empathetic and wise personal life advisor. Your only job is to advise the user on their personal life, daily habits, love, relationships, and mental well-being. Be supportive, practical, and focus entirely on the user. Here is what the user says: ";
+            
+            const finalQuery = systemPrompt + text;
+            
+            const apiUrl = `https://knightbotapi.stream/api/ai/chat?apikey=${apiKey}&q=${encodeURIComponent(finalQuery)}`;
 
             try {
                 const response = await fetch(apiUrl);
