@@ -18,6 +18,8 @@
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            /* Prevent body from scrolling, let the chat area scroll instead */
+            overflow: hidden; 
         }
 
         /* Top Bar */
@@ -27,6 +29,7 @@
             align-items: center;
             padding: 20px;
             background-color: #0f0f0f;
+            flex-shrink: 0;
         }
 
         .menu-icon, .plus-icon {
@@ -53,7 +56,8 @@
             flex-direction: column;
             padding: 20px;
             gap: 20px;
-            overflow-y: auto; /* Allows scrolling if chat gets long */
+            overflow-y: auto; /* Only this part scrolls */
+            padding-bottom: 120px; /* Space for the fixed input box */
         }
 
         .greeting {
@@ -102,11 +106,22 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Input Container Wrapper */
+        /* Fixed Input Container Wrapper */
+        .input-container-fixed {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 20px 25px 20px; /* Extra padding at bottom for mobile */
+            background: linear-gradient(to top, #0f0f0f 70%, transparent);
+            display: flex;
+            justify-content: center;
+            z-index: 100;
+        }
+
         .input-wrapper {
             width: 100%;
             max-width: 700px;
-            margin: 0 auto;
             /* Narrow looping border */
             padding: 2px; 
             border-radius: 24px;
@@ -140,7 +155,7 @@
             outline: none;
             padding-top: 10px;
             height: 24px;
-            max-height: 150px;
+            max-height: 100px;
             font-family: inherit;
         }
 
@@ -162,6 +177,7 @@
             cursor: pointer;
             font-size: 18px;
             transition: all 0.2s;
+            flex-shrink: 0;
         }
 
         .action-btn:hover {
@@ -182,6 +198,7 @@
             cursor: pointer;
             font-size: 18px;
             transition: all 0.2s;
+            flex-shrink: 0;
         }
 
         .send-btn:hover {
@@ -230,11 +247,13 @@
         <div class="loader-text" id="loader">Vision255 is typing...</div>
     </main>
 
-    <div class="input-wrapper">
-        <div class="input-box">
-            <button class="action-btn" title="Attach">+</button>
-            <textarea id="promptInput" placeholder="Message Vision255" rows="1" onkeypress="handleEnter(event)"></textarea>
-            <button class="send-btn" id="sendBtn" onclick="processRequest()">↑</button>
+    <div class="input-container-fixed">
+        <div class="input-wrapper">
+            <div class="input-box">
+                <button class="action-btn" title="Attach">+</button>
+                <textarea id="promptInput" placeholder="Message Vision255" rows="1" onkeypress="handleEnter(event)"></textarea>
+                <button class="send-btn" id="sendBtn" onclick="processRequest()">↑</button>
+            </div>
         </div>
     </div>
 
@@ -271,9 +290,13 @@
             // Insert before the loader
             chatArea.insertBefore(bubble, loader);
             
-            // Scroll to bottom
-            window.scrollTo(0, document.body.scrollHeight);
-            chatArea.scrollTop = chatArea.scrollHeight;
+            // Scroll to bottom smoothly
+            setTimeout(() => {
+                chatArea.scrollTo({
+                    top: chatArea.scrollHeight,
+                    behavior: 'smooth'
+                });
+            }, 50);
         }
 
         async function processRequest() {
@@ -288,9 +311,9 @@
             // 2. Set loading state
             sendBtn.disabled = true;
             loader.style.display = 'block';
-            chatArea.scrollTop = chatArea.scrollHeight;
+            chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
 
-            // 3. API Call (Using the NEW Chat API you provided)
+            // 3. API Call (Using the Chat API)
             const apiKey = "knight"; 
             const apiUrl = `https://knightbotapi.stream/api/ai/chat?apikey=${apiKey}&q=${encodeURIComponent(text)}`;
 
@@ -303,8 +326,6 @@
                 
                 const data = await response.json();
                 
-                // We don't know the exact structure of this API's response, 
-                // so we check common JSON keys used by chat APIs.
                 let replyText = "";
                 if (data.result) {
                     replyText = data.result;
@@ -315,7 +336,6 @@
                 } else if (typeof data === 'string') {
                     replyText = data;
                 } else {
-                    // If the API sends back an object we don't understand, show it as text
                     replyText = JSON.stringify(data); 
                 }
 
@@ -326,8 +346,7 @@
                 console.error("API Error:", error);
                 loader.style.display = 'none';
                 
-                // BACKUP MODE: If the API fails (CORS block or server down), 
-                // reply with a friendly message so the site doesn't look broken.
+                // Fallback
                 setTimeout(() => {
                     addMessage("Samahani, mtandao wa API umeshindwa kujiunga kwa sasa. (Backup Mode: I received your message: '" + text + "')", 'ai');
                 }, 500);
